@@ -1,0 +1,6 @@
+@KresOdemeSistemi.API_HostAddress = http://localhost:5242
+
+GET {{KresOdemeSistemi.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
