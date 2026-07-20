@@ -63,7 +63,7 @@ namespace KresOdemeSistemi.API.Controllers
             var yeniFatura = new Fatura
             {
                 FaturaNo = dto.FaturaNo ?? string.Empty,
-                Tutar = dto.Tutar,
+                Tutar = TutariTemizleVeCevir(dto.Tutar),
                 FaturaTarihi = DateTime.TryParse(dto.FaturaTarihi, out DateTime tarih) ? tarih : DateTime.Now,
                 Vkn = dto.Vkn ?? string.Empty,
                 SirketUnvani = dto.SirketUnvani ?? string.Empty,
@@ -116,7 +116,7 @@ namespace KresOdemeSistemi.API.Controllers
                 System.IO.File.Delete(tempYol);
 
                 //GOOGLE API
-                var apiKey = "API_KEY_GIZLENDI";
+                var apiKey = "API KEY EKLENECEK";
                 var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key={apiKey}";
 
                 //AI PROMPT
@@ -198,7 +198,7 @@ namespace KresOdemeSistemi.API.Controllers
                         tarih = cikanSonuc.TryGetProperty("tarih", out var tarihProp) ? tarihProp.GetString() : "",
                         isim = cikanSonuc.TryGetProperty("isim", out var isimProp) ? isimProp.GetString() : "",
                         faturaNo = cikanSonuc.TryGetProperty("faturaNo", out var faturaNoProp) ? faturaNoProp.GetString() : "",
-                        tutar = cikanSonuc.TryGetProperty("tutar", out var tutarProp) ? tutarProp.GetString() : "",
+                        tutar = TutariTemizleVeCevir(cikanSonuc.TryGetProperty("tutar", out var tutarProp) ? tutarProp.GetString() : ""),
                         hamMetin = okunanMetin
                     });
                 }
@@ -332,6 +332,8 @@ namespace KresOdemeSistemi.API.Controllers
             }
         }
 
+        
+
         [HttpPut("statu-guncelle/{id}/{yeniStatu}")]
         public async Task<IActionResult> StatuGuncelle(int id, int yeniStatu, [FromQuery] int adminId, [FromQuery] string? retNedeni = null)
         {
@@ -344,6 +346,13 @@ namespace KresOdemeSistemi.API.Controllers
                     return NotFound(new { mesaj = "Sistemde böyle bir fatura bulunamadı!" });
                 }
 
+                // 1. ZIRH: React'ten gelen ID boş veya sıfırsa işlemi direkt reddet
+                if (adminId <= 0)
+                {
+                    return BadRequest(new { mesaj = "Güvenlik İhlali: Kimlik doğrulanamadı (Geçersiz Admin ID)!" });
+                }
+
+                // 2. ZIRH: Faturanın sahibi ile onaylamaya çalışan kişi aynıysa reddet
                 if (fatura.KullaniciId == adminId)
                 {
                     return BadRequest(new {mesaj = "Güvenlik İhlali: Kendi yüklediğiniz faturaları onaylayamaz veya reddedemezsiniz!"});
@@ -367,13 +376,30 @@ namespace KresOdemeSistemi.API.Controllers
                 return StatusCode(500, new { mesaj = "Statü güncellenirken backend patladı.", hata = ex.Message });
             }
         }
+
+        private decimal TutariTemizleVeCevir(string? ocrTutar)
+        {
+            if (string.IsNullOrWhiteSpace(ocrTutar)) return 0;
+
+            var temizTutar = new string(ocrTutar.Where(c => char.IsDigit(c) || c == ',' || c == '.').ToArray());
+
+            if (temizTutar.Contains(".") && temizTutar.Contains(","))
+            {
+                temizTutar = temizTutar.Replace(".", "");
+            }
+            
+            temizTutar = temizTutar.Replace(",", ".");
+            decimal.TryParse(temizTutar, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal sonuc);
+            
+            return sonuc;
+        }
     }
 
     public class FaturaYukleDto
     {
         public IFormFile? FaturaDosyasi { get; set; }
         public string? FaturaNo { get; set; }
-        public decimal Tutar { get; set; }
+        public string? Tutar { get; set; }
         public string? FaturaTarihi { get; set; }
         public string? Vkn { get; set; }
         public string? SirketUnvani { get; set; }

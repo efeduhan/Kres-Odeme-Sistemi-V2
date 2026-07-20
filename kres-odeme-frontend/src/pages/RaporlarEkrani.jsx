@@ -137,9 +137,14 @@ const RaporlarEkrani = () => {
   // --- SEKMELERE GÖRE VERİLERİ BÖLME ---
   const sekmeİcinFaturalar = faturalar.filter(f => {
     if (rol !== 'Admin') return true; 
+    
+    // ZIRH: Tipleri eşitleyip boşlukları silerek %100 garantiye alıyoruz
+    const fSicil = String(f.personelSicilNo || "").trim().toUpperCase();
+    const pSicil = String(sicil || "").trim().toUpperCase();
+
     return aktifSekme === 'ONAY_BEKLEYENLER' 
-      ? f.personelSicilNo !== sicil 
-      : f.personelSicilNo === sicil;
+      ? fSicil !== pSicil 
+      : fSicil === pSicil;
   });
 
   const istatistikler = {
@@ -317,20 +322,20 @@ const RaporlarEkrani = () => {
                   value={islemNedeni}
                   onChange={(e) => setIslemNedeni(e.target.value)}
                   // Admin kendi faturasına bakıyorsa burası kilitli olur
-                  disabled={rol !== 'Admin' || secilenFatura.onayDurumu !== 0 || secilenFatura.personelSicilNo === sicil} 
+                  disabled={rol !== 'Admin' || secilenFatura.onayDurumu !== 0 || String(secilenFatura.personelSicilNo || "").trim() === String(sicil || "").trim()} 
                   placeholder={
-                    rol === 'Admin' && secilenFatura.onayDurumu === 0 && secilenFatura.personelSicilNo !== sicil
+                    rol === 'Admin' && secilenFatura.onayDurumu === 0 && String(secilenFatura.personelSicilNo || "").trim() !== String(sicil || "").trim()
                       ? "Eğer reddedecekseniz lütfen buraya bir neden girin..." 
                       : (secilenFatura.retNedeni ? "Bu fatura için girilen not yukarıdadır." : "Bu faturada ek bir açıklama yok.")
                   }
                   className={`w-full border rounded-lg p-3 text-sm focus:outline-none resize-none transition-colors
-                    ${(rol !== 'Admin' || secilenFatura.onayDurumu !== 0 || secilenFatura.personelSicilNo === sicil) ? "bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed" : "bg-white border-gray-300 focus:ring-2 focus:ring-gray-400"}`}
+                    ${(rol !== 'Admin' || secilenFatura.onayDurumu !== 0 || String(secilenFatura.personelSicilNo || "").trim() === String(sicil || "").trim()) ? "bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed" : "bg-white border-gray-300 focus:ring-2 focus:ring-gray-400"}`}
                   rows="2"
                 ></textarea>
               </div>
 
               {/* Adminse ve Fatura Kendisinin DEĞİLSE Butonları Göster */}
-              {rol === 'Admin' && secilenFatura.onayDurumu === 0 && secilenFatura.personelSicilNo !== sicil && (
+              {rol === 'Admin' && secilenFatura.onayDurumu === 0 && String(secilenFatura.personelSicilNo || "").trim().toUpperCase() !== String(sicil || "").trim().toUpperCase() && (
                 <div className="flex justify-between gap-4 mt-2">
                   <button
                     onClick={() => statuGuncelle(2)}
@@ -348,7 +353,7 @@ const RaporlarEkrani = () => {
               )}
 
               {/* Normal personelse veya Admin kendi faturasına bakıyorsa sadece KAPAT butonu göster */}
-              {(rol !== 'Admin' || secilenFatura.onayDurumu !== 0 || secilenFatura.personelSicilNo === sicil) && (
+              {(rol !== 'Admin' || secilenFatura.onayDurumu !== 0 || String(secilenFatura.personelSicilNo || "").trim().toUpperCase() === String(sicil || "").trim().toUpperCase()) && (
                  <div className="flex justify-end mt-2">
                    <button
                     onClick={() => setIncelemeModalAcik(false)}

@@ -15,6 +15,15 @@ const FaturaTablosu = ({
   mevcutSayfa,
   setMevcutSayfa
 }) => {
+  // Sadece sayı formatlaması yap (nokta ve virgülü ayarla), otomatik ₺ Ekleme!
+  const formatTutar = (tutar) => {
+    if (!tutar) return "0,00";
+    return new Intl.NumberFormat('tr-TR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(tutar);
+  };
+  
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       <div className="overflow-x-auto min-h-[350px]">
@@ -47,7 +56,7 @@ const FaturaTablosu = ({
                 <td className="px-4 py-4 text-gray-600">{fatura.faturaNo}</td>
                 <td className="px-4 py-4 font-bold text-gray-600">{fatura.faturaDonemAy} / {fatura.faturaDonemYil}</td>
                 <td className="px-4 py-4 font-bold text-gray-700">{new Date(fatura.faturaTarihi).toLocaleDateString('tr-TR')}</td>
-                <td className="px-4 py-4 font-extrabold text-gray-800 text-base">{fatura.tutar} ₺</td>
+                <td className="px-4 py-4 font-extrabold text-gray-800 text-base">{formatTutar(fatura.tutar)} ₺</td>
                 <td className="px-4 py-4">{statuRozetiGetir(fatura.onayDurumu)}</td>
                 
                 <td className="px-4 py-4 flex items-center justify-center gap-2">

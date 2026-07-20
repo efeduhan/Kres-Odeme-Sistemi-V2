@@ -169,7 +169,7 @@ function BelgeYuklemeEkrani() {
       .then(veri => {
         // Gelen verileri ekrandaki inputlara basıyoruz
         if (veri.vkn) setVkn(veri.vkn);
-        if (veri.tutar) setTutar(veri.tutar);
+        if (veri.tutar) setTutar(String(veri.tutar).replace('.', ','));
         if (veri.faturaNo) setFaturaNo(veri.faturaNo);
         if (veri.tarih) setFaturaTarihi(veri.tarih);
         if (veri.isim) setSirketUnvani(veri.isim);
